@@ -1,0 +1,55 @@
+# Dependencies
+markdown:         kramdown
+
+# Permalinks
+permalink:        /:year/:month/:day/:title/
+
+# Setup
+title:            Gitext
+description:      HiJoe 的个人博客 Gitext：生活随笔、旅行游记与技术笔记。
+copyright:        Copyright © Gitext All Rights Reserved.
+lang:             zh-CN
+url:              https://gt.hijoe.net
+domain:           gt.hijoe.net
+# email:            joe@gmail.com
+# twitter_username: bestop
+# github_username:  bestop
+github_repo:      https://github.com/bestop/gitext
+# Google Analytics 4: paste your measurement ID (G-XXXXXXXXXX) to enable the gtag snippet.
+# The old "UA-55" value was removed: Universal Analytics no longer collects data.
+# google_analytics: G-XXXXXXXXXX
+timezone:         America/New_York
+subscribe:        https://feed.hijoe.net
+baseurl: ""
+theme: minima
+
+# GitHub Pages only enables the plugins listed here. Every entry must be on its
+# whitelist: https://docs.github.com/en/pages/configuring-a-pages-jekyll-site
+plugins:
+  - jekyll-feed            # /feed.xml
+  - jekyll-seo-tag         # title / meta / Open Graph / JSON-LD
+  - jekyll-sitemap         # /sitemap.xml (declared in robots.txt)
+  - jekyll-default-layout   # give posts/pages without a `layout:` the theme wrapper
+
+# Front matter applied automatically.
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - newpost.rb
+  - CNAME
+  - tools/
+
+header_pages:
+  - tag.md
+  - archive.md
+  - search.html
+  - about.md
+  - links.md

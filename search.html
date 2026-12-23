@@ -1,0 +1,161 @@
+---
+layout: page
+title: 搜索
+permalink: /search/
+sitemap: false
+---
+<div class="site-search">
+  <input type="search" id="search-input" class="search-input" placeholder="输入关键词搜索标题、标签和正文" autocomplete="off" autofocus aria-label="站内搜索">
+  <p id="search-status" class="search-status" aria-live="polite"></p>
+  <ol id="search-results" class="search-results"></ol>
+  <noscript>
+    <p>站内搜索需要 JavaScript，也可以用 <a href="https://www.google.com/search?q=site%3Ahijoe.net">Google 搜索本站</a>。</p>
+  </noscript>
+</div>
+
+<style>
+  .search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    font-size: 17px;
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    background-color: #fff;
+  }
+  .search-input:focus { outline: none; border-color: #2a7ae2; }
+  .search-status { color: #828282; font-size: 14px; margin: 10px 0; }
+  .search-results { margin-left: 0; padding-left: 0; list-style: none; }
+  .search-results li { padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
+  .search-results .date { color: #828282; font-size: 14px; }
+  .search-results mark { background: #fff2a8; color: inherit; padding: 0; }
+  .search-results .snippet { color: #555; margin: 4px 0 0; }
+</style>
+
+{% raw %}
+<script>
+(function () {
+  'use strict';
+  var INDEX_URL = '/search.json';
+  var input = document.getElementById('search-input');
+  var status = document.getElementById('search-status');
+  var list = document.getElementById('search-results');
+  if (!input || !status || !list) return;
+  var indexPromise = null;   // fetched on first use, once per page load
+  var posts = null;
+
+  function loadIndex() {
+    if (!indexPromise) {
+      indexPromise = fetch(INDEX_URL).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (data) {
+        posts = data.map(function (p) {
+          return {
+            url: p.url, date: p.date, title: p.title,
+            titleLower: p.title.toLowerCase(),
+            haystack: [p.title, p.tags.join(' '), p.text].join('\n').toLowerCase(),
+            text: p.text
+          };
+        });
+        return posts;
+      });
+      indexPromise.catch(function () { indexPromise = null; });
+    }
+    return indexPromise;
+  }
+
+  // Every whitespace-separated term must appear; matches in titles and tags rank higher.
+  function search(terms) {
+    var scored = [];
+    for (var i = 0; i < posts.length; i++) {
+      var p = posts[i], score = 0, ok = true;
+      for (var j = 0; j < terms.length && ok; j++) {
+        var t = terms[j], count = 0, pos = p.haystack.indexOf(t);
+        if (pos === -1) { ok = false; break; }
+        while (pos !== -1 && count < 20) { count++; pos = p.haystack.indexOf(t, pos + t.length); }
+        score += count;
+        if (p.titleLower.indexOf(t) !== -1) score += 10;
+      }
+      if (ok) scored.push({ post: p, score: score });
+    }
+    scored.sort(function (a, b) { return b.score - a.score || (a.post.date < b.post.date ? 1 : -1); });
+    return scored;
+  }
+
+  // A window of the post text around the first hit, as [text, hitOffset, hitLength].
+  function snippet(text, term, width) {
+    var at = text.toLowerCase().indexOf(term);
+    var start = Math.max(0, at - width / 2);
+    return [(start > 0 ? '…' : '') + text.substr(start, width) + (start + width < text.length ? '…' : ''), at - start + (start > 0 ? 1 : 0), term.length];
+  }
+
+  function highlight(parent, text, terms) {
+    // Build <mark> nodes instead of innerHTML so no post text is ever parsed as HTML.
+    var lower = text.toLowerCase(), pos = 0;
+    while (pos < text.length) {
+      var hit = -1, len = 0;
+      for (var i = 0; i < terms.length; i++) {
+        var at = lower.indexOf(terms[i], pos);
+        if (at !== -1 && (hit === -1 || at < hit)) { hit = at; len = terms[i].length; }
+      }
+      if (hit === -1) break;
+      parent.appendChild(document.createTextNode(text.slice(pos, hit)));
+      var mark = document.createElement('mark');
+      mark.textContent = text.substr(hit, len);
+      parent.appendChild(mark);
+      pos = hit + len;
+    }
+    parent.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  function render(terms) {
+    list.textContent = '';
+    if (!terms.length) { status.textContent = ''; return; }
+    if (!posts) { status.textContent = '正在加载索引…'; return; }
+    var found = search(terms), shown = found.slice(0, 50);
+    for (var i = 0; i < shown.length; i++) {
+      var p = shown[i].post, li = document.createElement('li'), a = document.createElement('a');
+      a.href = p.url;
+      highlight(a, p.title, terms);
+      var date = document.createElement('span');
+      date.className = 'date';
+      date.textContent = ' ' + p.date;
+      li.appendChild(a);
+      li.appendChild(date);
+      var pEl = document.createElement('p');
+      pEl.className = 'snippet';
+      highlight(pEl, snippet(p.text, terms[0], 110)[0], terms);
+      li.appendChild(pEl);
+      list.appendChild(li);
+    }
+    var more = found.length > shown.length ? '，仅显示前 ' + shown.length + ' 条' : '';
+    status.textContent = found.length ? '共 ' + found.length + ' 篇' + more : '没有找到相关文章';
+  }
+
+  function run(value) {
+    var q = value.trim();
+    if (!q) { render([]); return; }
+    var terms = q.toLowerCase().split(/\s+/);
+    render(terms);
+    loadIndex().then(function () { render(terms); }).catch(function () {
+      status.textContent = '搜索索引加载失败，请刷新页面重试';
+    });
+  }
+
+  var timer = null;
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { run(input.value); }, 150);
+  });
+  input.addEventListener('focus', loadIndex);      // warm the index as soon as the box is used
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { input.value = ''; render([]); }
+  });
+
+  // /search/?q=… deep-links a query.
+  var initial = new URLSearchParams(window.location.search).get('q') || '';
+  if (initial) { input.value = initial; run(initial); }
+})();
+</script>
+{% endraw %}
