@@ -44,7 +44,7 @@ bundle exec jekyll serve      # http://127.0.0.1:4000
 | `_posts/` | 文章。文件名 `YYYY-MM-DD-标题.md`，新文章建议带上 `description:`（分享摘要和搜索摘要都用它）；早期文章为 `.html` 后缀 |
 | `_layouts/`、`_includes/` | 页面模板。`_includes/seo.html` 包装 `jekyll-seo-tag`，负责文章描述兜底和 `og:image` |
 | `admin/` | 网页编辑器（见上），静态文件，不参与构建 |
-| `assets/`、`images/` | 图片。`assets/vendor/` 是站内托管的第三方脚本（Valine、Vue） |
+| `assets/`、`images/` | 图片。`assets/vendor/` 是站内托管的第三方脚本（Vue） |
 | `search.html` + `search.json` | 站内搜索：构建时生成全文索引，浏览器本地检索，不依赖第三方服务 |
 | `sal.html` | 薪资计算器（`/sal.html`），独立页面，样式由 `tools/sal/` 生成到 `assets/sal.css` |
 | `tools/` | 本地工具，不会被发布 |
@@ -54,6 +54,7 @@ bundle exec jekyll serve      # http://127.0.0.1:4000
 - `_config.yml`：`plugins:` 列出启用的插件（必须都在 [GitHub Pages 白名单](https://docs.github.com/en/pages/configuring-a-pages-jekyll-site) 内），
   `defaults:` 给文章自动补 `layout: post`。
 - 想统计访问量，把 `google_analytics: G-XXXXXXXXXX`（GA4 的衡量 ID）取消注释即可。
+- 评论用 [giscus](https://giscus.app/zh-CN)：评论保存在本仓库的 Discussions（Announcements 分类），按文章路径匹配，访客用 GitHub 账号登录评论。[giscus app](https://github.com/apps/giscus) 必须保持安装在本仓库上，否则评论区报错；仓库 ID、分类 ID 写在 `_layouts/post.html` 末尾。
 
 ## 工具（编辑器之外的备选）
 
