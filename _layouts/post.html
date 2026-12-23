@@ -28,47 +28,27 @@ layout: default
   {% endif %}
 </div>
 
-<div id="vcomments"></div>
-
 {%- comment -%}
-  Valine (LeanCloud comments) is only loaded once the comment box approaches the viewport, so
-  readers who never scroll down do not pay for a 167 KB script and a third-party round trip.
+  giscus embed: comments are stored in this repository's Discussions, one discussion per
+  post, matched by the page pathname. The iframe is lazy-loaded, so it is only fetched
+  once the comment area approaches the viewport.
+
+  Visitors sign in with GitHub and must have the giscus app installed for their account.
+  The app also has to stay installed on this repository, otherwise the widget errors:
+  https://github.com/apps/giscus
+  If the repository or the category ever changes, regenerate the IDs at
+  https://giscus.app/zh-CN and paste them here.
 {%- endcomment -%}
-<script>
-  (function () {
-    var target = document.getElementById('vcomments');
-    if (!target) return;
-    var started = false;
-    function init() {
-      if (started) return;
-      started = true;
-      var s = document.createElement('script');
-      s.src = '{{ "/assets/vendor/valine.min.js" | relative_url }}';
-      s.onload = function () {
-        var commentPath = location.pathname;
-        {%- assign legacy = site.data['legacy-comment-paths'][page.url] %}
-        {%- if legacy %}
-        // 文章改过名：评论和浏览计数仍按改名前的地址存取（见 _data/legacy-comment-paths.yml）
-        commentPath = {{ legacy | jsonify }};
-        {%- endif %}
-        new Valine({
-          el: '#vcomments',
-          appId: 'mzfw3YV9kMMlmDam4vrc24NS-gzGzoHsz',
-          appKey: '0TbovJ0AN1Ohp45uHqlBwdsW',
-          notify: false,
-          verify: false,
-          avatar: 'mm',
-          placeholder: 'Say something...',
-          path: commentPath,
-          visitor: true
-        });
-      };
-      document.head.appendChild(s);
-    }
-    if (!('IntersectionObserver' in window)) { init(); return; }
-    var io = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); init(); }
-    }, { rootMargin: '600px 0px' });
-    io.observe(target);
-  })();
-</script>
+<script src="https://giscus.app/client.js"
+        data-repo="bestop/gitext"
+        data-repo-id="R_kgDOWeE41w"
+        data-category="Announcements"
+        data-category-id="DIC_kwDOWeE4184DOJrY"
+        data-mapping="pathname"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-theme="light"
+        data-lang="zh-CN"
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async></script>
