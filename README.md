@@ -1,6 +1,6 @@
 # Gitext
 
-[gt.hijoe.net](https://gt.hijoe.net) 的源码，基于 [Jekyll](https://jekyllrb.com) 和 [minima](https://github.com/jekyll/minima) 主题，推送到 `main` 后由 GitHub Pages 自动构建发布。没有服务器、没有数据库，所有内容都在这个仓库里。
+基于 [Jekyll](https://jekyllrb.com) 和 [minima](https://github.com/jekyll/minima) 主题，推送到 `main` 后由 GitHub Pages 自动构建发布。没有服务器、没有数据库，所有内容都在这个仓库里。
 
 `_posts`、`assets`、`images` 下所有文件版权所有，未经授权请勿使用。
 
