@@ -1,7 +1,7 @@
 ---
 title: "关于本站"
 description: "Gitext 是什么，以及它围绕的三件事：文章发布、文章管理、评论。"
-tags: ["关于"]
+tags: ["信息"]
 layout: post
 ---
 
