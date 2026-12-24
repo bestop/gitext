@@ -22,7 +22,7 @@ timezone:         America/New_York
 subscribe:        https://feed.hijoe.net
 baseurl: ""
 theme: minima
-skin: minima                  # 站点皮肤：tumu（参照 tumutanzi.com）或 minima；编辑器右上角「主题」按钮可切换
+skin: tumu                  # 站点皮肤：tumu（参照 tumutanzi.com）或 minima；编辑器右上角「主题」按钮可切换
 
 # GitHub Pages only enables the plugins listed here. Every entry must be on its
 # whitelist: https://docs.github.com/en/pages/configuring-a-pages-jekyll-site
