@@ -211,7 +211,7 @@ function renderPostList(filter = '') {
     const d = document.createElement('span'); d.className = 'd';
     d.textContent = p.date + (p.tags.length ? ' · ' + p.tags.join('，') : '');
     li.append(t, d);
-    li.onclick = () => openPost(p);
+    li.onclick = () => { closePanes(); openPost(p); };
     listEl.appendChild(li);
   }
   $('post-count').textContent = `${items.length} 篇` +
@@ -678,6 +678,12 @@ async function savePost() {
   }
   const data = collectPostText();
   if (!data.title) { toast('请填写标题', true); $('f-title').focus(); return; }
+  // “其他 front matter”里出现单独的 --- 行会把 front matter 提前截断，损坏文章
+  if (/^-{3,}\s*$/m.test(data.other)) {
+    toast('「其他 front matter」里包含单独的 --- 行，会截断 front matter，请删除该行后再保存', true);
+    $('f-other').focus();
+    return;
+  }
   let path;
   if (c.isNew) {
     let fname = $('post-filename').value.trim();
@@ -909,7 +915,7 @@ async function loadPages() {
       t.textContent = label(f);
       const d = document.createElement('span'); d.className = 'd'; d.textContent = sub(f);
       li.append(t, d);
-      li.onclick = () => openPage(f);
+      li.onclick = () => { closePanes(); openPage(f); };
       listEl.appendChild(li);
     }
   } catch (e) { toast('页面列表加载失败：' + e.message, true); }
@@ -1243,6 +1249,11 @@ function initTheme() {
 
 /* ================= 杂项 ================= */
 
+// 移动端抽屉：作用于当前可见 tab 的列表栏（文章/页面各有自己的 list-pane）
+function closePanes() {
+  document.querySelectorAll('.list-pane.open').forEach((p) => p.classList.remove('open'));
+}
+
 let toastTimer = null;
 function toast(msg, isErr = false) {
   const t = $('toast');
@@ -1298,11 +1309,13 @@ function initEvents() {
   $('btn-save-page').onclick = savePage;
   $('raw-input').addEventListener('input', markDirty);
 
-  // 菜单（移动端）
-  $('btn-menu').onclick = () => $('posts-pane').classList.toggle('open');
+  // 菜单（移动端）：汉堡按钮切换当前 tab 的列表抽屉；点击别处关闭
+  $('btn-menu').onclick = () => {
+    const pane = document.querySelector('.tab-panel:not(.hidden) .list-pane');
+    if (pane) pane.classList.toggle('open');
+  };
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#posts-pane') && !e.target.closest('#btn-menu'))
-      $('posts-pane').classList.remove('open');
+    if (!e.target.closest('.list-pane') && !e.target.closest('#btn-menu')) closePanes();
   });
 
   // 图片选择 / 拖放
