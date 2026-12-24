@@ -21,6 +21,7 @@ const state = {
   current: null,                       // {kind:'post'|'page', ...}
   pageFile: null,                      // {name, path, sha}
   pages: [], assetNames: null,
+  config: null, skin: null,            // _config.yml 内容 + 当前站点皮肤
   openSeq: 0,                          // 打开文件的序号：慢网络下只有最后一次点击生效
 };
 
@@ -116,6 +117,7 @@ async function tryLogin() {
     }).catch(() => {});
   switchTab('posts');
   loadPosts();
+  loadSiteSkin();
 }
 
 function logout(clearToken = true) {
@@ -1228,6 +1230,58 @@ function insertMd(row) {
   switchTab('posts');
 }
 
+/* ================= 站点皮肤切换（tumu / minima） ================= */
+
+const SKIN_LABELS = { tumu: '坛子', minima: '默认' };
+
+function updateSkinBtn() {
+  const b = $('btn-skin');
+  if (b) {
+    b.textContent = state.skin ? '主题·' + (SKIN_LABELS[state.skin] || state.skin) : '主题';
+    b.disabled = !state.config;
+  }
+}
+
+async function loadSiteSkin() {
+  try {
+    const j = await api('GET',
+      `/repos/${REPO}/contents/_config.yml?ref=${encodeURIComponent(state.branch)}`);
+    state.config = { text: unb64(j.content), sha: j.sha };
+    const m = /^skin:\s*(\S+)\s*$/m.exec(state.config.text);
+    state.skin = m ? m[1] : 'minima';
+  } catch (e) {
+    state.config = null; state.skin = null;
+  }
+  updateSkinBtn();
+}
+
+async function switchSiteSkin() {
+  if (!state.config || !state.skin) { toast('站点配置尚未加载，请稍候再试', true); return; }
+  const next = state.skin === 'tumu' ? 'minima' : 'tumu';
+  if (!confirm('把站点皮肤切换为「' + (SKIN_LABELS[next] || next) + '」？\n'
+    + '（提交 _config.yml，Pages 约 1–3 分钟后生效，之后刷新前台即可看到）')) return;
+  const btn = $('btn-skin');
+  btn.disabled = true; btn.textContent = '切换中…';
+  try {
+    let text = state.config.text;
+    const line = 'skin: ' + next + '                  # 站点皮肤：tumu（参照 tumutanzi.com）或 minima；编辑器右上角「主题」按钮可切换';
+    if (/^skin:.*$/m.test(text)) text = text.replace(/^skin:.*$/m, line);
+    else if (/(^theme:.*$)/m.test(text)) text = text.replace(/(^theme:.*$)/m, '$1\n' + line);
+    else text = text.replace(/\s*$/, '\n' + line + '\n');
+    const res = await api('PUT', `/repos/${REPO}/contents/${encPath('_config.yml')}`, {
+      message: `编辑器：切换主题为 ${SKIN_LABELS[next] || next}（${next}）`,
+      content: b64(text), branch: state.branch, sha: state.config.sha,
+    });
+    state.config = { text, sha: res.content.sha };
+    state.skin = next;
+    toast('已切换为「' + (SKIN_LABELS[next] || next) + '」，Pages 约 1–3 分钟后生效 ✓');
+  } catch (e) {
+    toast('切换失败：' + e.message, true);
+    if (e.status === 409) await loadSiteSkin(); // 别处改过配置：重新拉取后再试
+  }
+  updateSkinBtn();
+}
+
 /* ================= 主题（深浅色） ================= */
 
 function applyThemeIcon() {
@@ -1288,6 +1342,8 @@ function initEvents() {
   $('btn-logout').onclick = () => { if (confirm('退出并清除浏览器里保存的令牌？')) logout(); };
   for (const btn of document.querySelectorAll('.tabs button'))
     btn.onclick = () => switchTab(btn.dataset.tab);
+  const skinBtn = $('btn-skin');
+  if (skinBtn) skinBtn.onclick = switchSiteSkin;
   $('branch-input').addEventListener('change', () => {
     const b = $('branch-input').value.trim() || 'main';
     if (b === state.branch) return;
@@ -1297,6 +1353,8 @@ function initEvents() {
     state.searchIndex = undefined;
     state.assetNames = null; state.pages = [];
     state.current = null; state.pageFile = null;
+    state.config = null; state.skin = null;
+    loadSiteSkin();
     $('post-editor').innerHTML = '<div class="empty-state">从左侧选择一篇文章，<br>或点击「＋ 新建文章」。</div>';
     $('page-editor-wrap') && $('page-editor-wrap').classList.add('hidden');
     $('page-foot') && $('page-foot').classList.add('hidden');

@@ -19,17 +19,18 @@ sitemap: false
     box-sizing: border-box;
     padding: 10px 12px;
     font-size: 17px;
-    border: 1px solid #e8e8e8;
+    border: 1px solid var(--border, #e8e8e8);
     border-radius: 4px;
-    background-color: #fff;
+    background-color: var(--entry, #fff);
+    color: var(--primary, inherit);
   }
-  .search-input:focus { outline: none; border-color: #2a7ae2; }
-  .search-status { color: #828282; font-size: 14px; margin: 10px 0; }
+  .search-input:focus { outline: none; border-color: var(--tertiary, #2a7ae2); }
+  .search-status { color: var(--secondary, #828282); font-size: 14px; margin: 10px 0; }
   .search-results { margin-left: 0; padding-left: 0; list-style: none; }
-  .search-results li { padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
-  .search-results .date { color: #828282; font-size: 14px; }
+  .search-results li { padding: 12px 0; border-bottom: 1px solid var(--border, #f5f5f5); }
+  .search-results .date { color: var(--secondary, #828282); font-size: 14px; }
   .search-results mark { background: #fff2a8; color: inherit; padding: 0; }
-  .search-results .snippet { color: #555; margin: 4px 0 0; }
+  .search-results .snippet { color: var(--secondary, #555); margin: 4px 0 0; }
 </style>
 
 {% raw %}

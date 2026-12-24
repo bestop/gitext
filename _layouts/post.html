@@ -47,7 +47,7 @@ layout: default
         data-mapping="pathname"
         data-reactions-enabled="1"
         data-emit-metadata="0"
-        data-theme="light"
+        data-theme="{% if site.skin == 'tumu' %}preferred_color_scheme{% else %}light{% endif %}"
         data-lang="zh-CN"
         data-loading="lazy"
         crossorigin="anonymous"

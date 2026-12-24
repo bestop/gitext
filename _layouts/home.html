@@ -2,6 +2,26 @@
 layout: default
 ---
 
+{%- if site.skin == 'tumu' -%}
+{%- comment -%}Tumu 皮肤首页：参照 tumutanzi.com 的文章卡片列表（标题 + 摘要 + 日期·字数·标签）。{%- endcomment -%}
+<div class="tumu-home">
+  {{ content }}
+  {% for post in site.posts %}
+  <article class="post-entry">
+    <header class="entry-header">
+      <h2><a class="entry-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2>
+    </header>
+    <div class="entry-content">
+      <p>{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | truncate: 140 }}</p>
+    </div>
+    <footer class="entry-footer">
+      <span>{{ post.date | date: "%Y-%m-%d" }}</span>&nbsp;·&nbsp;<span>{{ post.content | strip_html | strip_newlines | size }} 字</span>{% if post.tags.size > 0 %}&nbsp;·&nbsp;<span>{{ post.tags | join: '，' }}</span>{% endif %}
+    </footer>
+  </article>
+  {% endfor %}
+  <p class="archive-more"><a href="{{ '/archive/' | relative_url }}">全部 {{ site.posts.size }} 篇文章 →</a></p>
+</div>
+{%- else -%}
 <div class="home">
   {{ content }}
 
@@ -33,3 +53,4 @@ layout: default
     {% endfor %}<a href="{{ '/tag/' | relative_url }}"> 👉🏻 </a>
 </div>
 </div>
+{%- endif -%}

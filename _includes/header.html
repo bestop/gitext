@@ -1,7 +1,25 @@
 {%- comment -%}
   Copy of minima 2.5.1's header with one change: a 登录 link to the admin
   editor (/admin/) is rendered right after the 关于 page in the navigation.
+  When skin: tumu, a PaperMod-style header (logo left, menu right, no borders)
+  is rendered instead — see assets/tumu.css.
 {%- endcomment -%}
+{%- if site.skin == 'tumu' -%}
+<header class="site-header" role="banner">
+  <div class="wrapper header-nav">
+    <a class="site-title" rel="author" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>
+    <nav class="site-nav">
+      {%- for path in site.header_pages -%}
+        {%- assign my_page = site.pages | where: "path", path | first -%}
+        {%- if my_page.title -%}
+      <a class="page-link" href="{{ my_page.url | relative_url }}">{{ my_page.title | escape }}</a>
+        {%- endif -%}
+        {%- if path == "about.md" -%}<a class="page-link" href="{{ "/admin/" | relative_url }}">登录</a>{%- endif -%}
+      {%- endfor -%}
+    </nav>
+  </div>
+</header>
+{%- else -%}
 <header class="site-header" role="banner">
 
   <div class="wrapper"><a class="site-title" rel="author" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>{%- if site.pages.size > 0 -%}
@@ -23,3 +41,4 @@
       </nav>
     {%- endif -%}</div>
 </header>
+{%- endif -%}
