@@ -4,9 +4,6 @@ tags: ["信息"]
 description: "Gitext 是什么，以及它围绕的三件事：文章发布、文章管理、评论。"
 layout: post
 ---
-
-![2026-12-24-193615.png](https://gt.hijoe.net/assets/2026-12-24-193615.png)
-
 Gitext 是一个跑在 GitHub Pages 上的个人博客：源码就是 [github.com/bestop/gitext](https://github.com/bestop/gitext) 这个仓库，文章推送到 `main` 分支后自动构建发布——没有服务器，没有数据库。本站的日常围绕三件事：
 
 ## 文章发布
