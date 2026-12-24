@@ -1247,7 +1247,7 @@ async function loadSiteSkin() {
     const j = await api('GET',
       `/repos/${REPO}/contents/_config.yml?ref=${encodeURIComponent(state.branch)}`);
     state.config = { text: unb64(j.content), sha: j.sha };
-    const m = /^skin:\s*(\S+)\s*$/m.exec(state.config.text);
+    const m = /^skin:\s*([^\s#]+)/m.exec(state.config.text);   // 容忍行内注释（# 后是注释）
     state.skin = m ? m[1] : 'minima';
   } catch (e) {
     state.config = null; state.skin = null;
