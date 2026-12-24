@@ -1,8 +1,8 @@
 ---
 ---
-/* Tumu 皮肤 —— 参照 tumutanzi.com（Hugo PaperMod）的观感：
+/* PaperMod 皮肤 —— 参照 tumutanzi.com（Hugo PaperMod）的观感：
    白底、720px 正文列、60px 头部、悬浮文章卡片、深色代码块、跟随系统的深浅色。
-   只在 _config.yml 的 skin: tumu 时由 _includes/head.html 加载（另一套是 main.css）。 */
+   只在 _config.yml 的 skin: papermod 时由 _includes/head.html 加载（另一套是 main.css）。 */
 
 :root {
   --gap: 24px;
@@ -91,7 +91,7 @@ a:hover { text-decoration: underline; text-underline-offset: .25rem; }
 }
 
 /* ---------- 首页文章卡片 ---------- */
-.tumu-home { display: flex; flex-direction: column; gap: var(--gap); }
+.papermod-home { display: flex; flex-direction: column; gap: var(--gap); }
 .post-entry {
   position: relative;
   padding: var(--gap);

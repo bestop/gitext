@@ -1230,9 +1230,9 @@ function insertMd(row) {
   switchTab('posts');
 }
 
-/* ================= 站点皮肤切换（tumu / minima） ================= */
+/* ================= 站点皮肤切换（papermod / minima） ================= */
 
-const SKIN_LABELS = { tumu: '坛子', minima: '默认' };
+const SKIN_LABELS = { papermod: 'PaperMod', minima: 'Minima' };
 
 function updateSkinBtn() {
   const b = $('btn-skin');
@@ -1257,14 +1257,14 @@ async function loadSiteSkin() {
 
 async function switchSiteSkin() {
   if (!state.config || !state.skin) { toast('站点配置尚未加载，请稍候再试', true); return; }
-  const next = state.skin === 'tumu' ? 'minima' : 'tumu';
+  const next = state.skin === 'papermod' ? 'minima' : 'papermod';
   if (!confirm('把站点皮肤切换为「' + (SKIN_LABELS[next] || next) + '」？\n'
     + '（提交 _config.yml，Pages 约 1–3 分钟后生效，之后刷新前台即可看到）')) return;
   const btn = $('btn-skin');
   btn.disabled = true; btn.textContent = '切换中…';
   try {
     let text = state.config.text;
-    const line = 'skin: ' + next + '                  # 站点皮肤：tumu（参照 tumutanzi.com）或 minima；编辑器右上角「主题」按钮可切换';
+    const line = 'skin: ' + next + '                  # 站点皮肤：papermod（参照 tumutanzi.com）或 minima；编辑器右上角「主题」按钮可切换';
     if (/^skin:.*$/m.test(text)) text = text.replace(/^skin:.*$/m, line);
     else if (/(^theme:.*$)/m.test(text)) text = text.replace(/(^theme:.*$)/m, '$1\n' + line);
     else text = text.replace(/\s*$/, '\n' + line + '\n');

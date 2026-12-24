@@ -1,10 +1,10 @@
 {%- comment -%}
   Copy of minima 2.5.1's header with one change: a 登录 link to the admin
   editor (/admin/) is rendered right after the 关于 page in the navigation.
-  When skin: tumu, a PaperMod-style header (logo left, menu right, no borders)
-  is rendered instead — see assets/tumu.css.
+  When skin: papermod, a PaperMod-style header (logo left, menu right, no borders)
+  is rendered instead — see assets/papermod.css.
 {%- endcomment -%}
-{%- if site.skin == 'tumu' -%}
+{%- if site.skin == 'papermod' -%}
 <header class="site-header" role="banner">
   <div class="wrapper header-nav">
     <a class="site-title" rel="author" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>

@@ -68,14 +68,18 @@ bundle exec jekyll serve      # http://127.0.0.1:4000
 | 路径 | 作用 |
 | --- | --- |
 | `_posts/` | 文章。文件名 `YYYY-MM-DD-标题.md`，新文章建议带上 `description:`（分享摘要和搜索摘要都用它） |
-| `_layouts/`、`_includes/` | 页面模板。`_includes/seo.html` 包装 `jekyll-seo-tag`，负责文章描述兜底和 `og:image`；`_includes/header.html` 是 minima 头部的副本，在导航「关于」后加了「登录」入口 |
+| `_layouts/`、`_includes/` | 页面模板。`_includes/seo.html` 包装 `jekyll-seo-tag`，负责文章描述兜底和 `og:image`；`_includes/header.html`、`footer.html`、`home.html` 按 `skin:` 渲染两种皮肤，都在导航「关于」后加了「登录」入口 |
 | `admin/` | 网页编辑器（见上），静态文件，不参与构建 |
-| `assets/`、`images/` | 图片。`assets/vendor/` 是站内托管的第三方脚本（Vue）；`assets/tumu.scss` 是 tumu 皮肤的样式 |
+| `assets/`、`images/` | 图片。`assets/vendor/` 是站内托管的第三方脚本（Vue）；`assets/papermod.scss` 是 PaperMod 皮肤的样式 |
 | `search.html` + `search.json` | 站内搜索：构建时生成全文索引，浏览器本地检索，不依赖第三方服务 |
 
 ## 配置
 
-- **站点皮肤**：`_config.yml` 里的 `skin:` 选 `tumu`（参照 [tumutanzi.com](https://tumutanzi.com) 的观感：文章卡片列表、跟随系统深浅色）或 `minima`（经典双栏博客）。编辑器右上角「主题」按钮可一键切换，提交后 Pages 约 1–3 分钟生效。
+- **站点皮肤**：`_config.yml` 里的 `skin:` 二选一——
+  - `papermod`：参照 [tumutanzi.com](https://tumutanzi.com)（Hugo PaperMod）的观感：720px 窄栏、60px 无边框头部、悬停上浮的文章卡片、深色代码块、跟随系统深浅色；
+  - `minima`：Jekyll [minima](https://github.com/jekyll/minima) 主题的经典简洁风格。
+
+  编辑器右上角「主题」按钮可一键切换（提交 `_config.yml`，Pages 约 1–3 分钟生效）。
 
 - `_config.yml`：`plugins:` 列出启用的插件（必须都在 [GitHub Pages 白名单](https://docs.github.com/en/pages/configuring-a-pages-jekyll-site) 内）；
   `defaults:` 给文章自动补 `layout: post`；`header_pages:` 控制导航菜单及顺序（「登录」入口见 `_includes/header.html`）。
