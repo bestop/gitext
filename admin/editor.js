@@ -6,6 +6,14 @@ const SITE = 'https://gt.hijoe.net';
 const API = 'https://api.github.com';
 const LS_TOKEN = 'gitext_admin_token';
 const LS_BRANCH = 'gitext_admin_branch';
+// 与 _config.yml 的 timezone 保持一致：新文章的日期按站点时区生成，
+// 避免文件名日期对站点来说还在“未来”、被 Jekyll 当成未来文章隐藏。
+const SITE_TZ = 'America/New_York';
+
+function siteToday() {
+  try { return new Intl.DateTimeFormat('en-CA', { timeZone: SITE_TZ }).format(new Date()); }
+  catch (e) { return new Date().toISOString().slice(0, 10); }
+}
 
 const state = {
   token: null, user: null, branch: 'main', tab: 'posts',
@@ -89,7 +97,7 @@ async function tryLogin() {
   const b = localStorage.getItem(LS_BRANCH) || 'main';
   $('branch-input').value = b;
   state.branch = b;
-  // 分支输入自动补全
+  // 分支输入自动补全；顺带校验本地保存的分支还存在（比如已被删除）
   api('GET', `/repos/${REPO}/branches?per_page=100`)
     .then((bs) => {
       const dl = $('branch-list');
@@ -98,6 +106,12 @@ async function tryLogin() {
         const o = document.createElement('option');
         o.value = br.name;
         dl.appendChild(o);
+      }
+      if (!bs.some((br) => br.name === state.branch)) {
+        toast('已保存的分支 ' + state.branch + ' 不存在（可能已被删除），切回 main', true);
+        state.branch = 'main';
+        $('branch-input').value = 'main';
+        localStorage.setItem(LS_BRANCH, 'main');
       }
     }).catch(() => {});
   switchTab('posts');
@@ -331,9 +345,7 @@ async function openPost(p) {
 
 function newPost() {
   if (!confirmDiscard()) return;
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const date = siteToday();
   state.current = {
     kind: 'post', isNew: true, sha: null,
     filename: '', title: '', tags: [], description: '',
@@ -531,7 +543,7 @@ function renderPostEditor(presetDate) {
 function autoSlug(title) {
   const el = $('post-filename');
   if (!el || el.dataset.touched === '1') return;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = siteToday();
   const slug = title.toLowerCase().trim()
     .replace(/\s+/g, '-')
     .replace(/[/\\:?*<>"|#%&{}$!'()+,;=@`^~\[\]]/g, '')
@@ -675,6 +687,9 @@ async function savePost() {
     if (!/^\d{4}-\d{2}-\d{2}-.+\.md$/.test(fname)) {
       toast('文件名需形如 2026-12-21-my-post.md', true); return;
     }
+    if (fname.slice(0, 10) > siteToday() &&
+        !confirm('文件名日期 ' + fname.slice(0, 10) + ' 对站点时区（' + SITE_TZ +
+          '）来说还在未来，Jekyll 会暂时隐藏“未来”的文章，直到当地到了那个日期。仍要继续吗？')) return;
     if (/[^\x00-\x7F]/.test(fname) &&
         !confirm('文件名包含非英文字符，生成的网址可能全是下划线。建议用英文文件名。仍要继续吗？')) return;
     path = '_posts/' + fname;
@@ -737,6 +752,7 @@ async function deletePost() {
       sha: c.sha, branch: state.branch,
     });
     state.posts = state.posts.filter((p) => p.path !== c.path);
+    clearDraft();
     state.current = null;
     $('post-editor').innerHTML = '<div class="empty-state">已删除。<br>提交记录见右上角「仓库」。</div>';
     renderPostList($('post-filter').value);
@@ -828,7 +844,8 @@ const ALLOWED_TAGS = new Set(['p', 'br', 'a', 'img', 'strong', 'em', 'b', 'i', '
   'div', 'span', 'figure', 'figcaption', 'table', 'thead', 'tbody', 'tr', 'td', 'th',
   'iframe', 'small', 'sub', 'sup']);
 const ALLOWED_ATTRS = new Set(['src', 'href', 'alt', 'title', 'width', 'height', 'align',
-  'class', 'frameborder', 'allow', 'allowfullscreen', 'scrolling', 'sandbox']);
+  'class', 'frameborder', 'allow', 'allowfullscreen', 'scrolling', 'sandbox',
+  'referrerpolicy', 'loading', 'decoding']);
 const IFRAME_HOSTS = /^(www\.)?(youtube\.com|youtube-nocookie\.com|player\.bilibili\.com|bilibili\.com|player\.vimeo\.com)$/i;
 
 function safeUrl(u) {
@@ -1113,10 +1130,11 @@ function renderQueue() {
     const div = document.createElement('div');
     div.className = 'q-row';
     if (row.done) {
+      const u = escapeHtml(row.url), n = escapeHtml(row.name);
       div.innerHTML = `
-        <img class="q-thumb" src="${row.url}" alt="">
+        <img class="q-thumb" src="${u}" alt="">
         <div class="q-info">
-          <div class="q-done">✓ 已上传：<a href="${row.url}" target="_blank" rel="noopener">${row.name}</a>
+          <div class="q-done">✓ 已上传：<a href="${u}" target="_blank" rel="noopener">${n}</a>
           （${row.done}）</div>
         </div>
         <div class="q-actions">
@@ -1127,12 +1145,18 @@ function renderQueue() {
     } else if (row.file) {
       const kb = (n) => (n / 1024).toFixed(0) + ' KB';
       const origKb = kb(row.origSize || row.file.size);
+      // 缩略图对象 URL 按当前 file 缓存，避免每次重渲染都新建（旧的不释放会泄漏）
+      if (row.objFile !== row.file) {
+        if (row.objUrl) URL.revokeObjectURL(row.objUrl);
+        row.objFile = row.file;
+        row.objUrl = URL.createObjectURL(row.file);
+      }
       div.innerHTML = `
-        <img class="q-thumb" src="${URL.createObjectURL(row.file)}" alt="">
+        <img class="q-thumb" src="${row.objUrl}" alt="">
         <div class="q-info">
           <div><b>${escapeHtml(row.file.name)}</b></div>
-          <div class="sizes">${origKb}${row.changed ? ' → <b>' + kb(row.file.size) + '</b>' : ''}${row.note ? ' · ' + row.note : ''}</div>
-          <input type="text" data-name="${idx}" value="${row.name || ''}" spellcheck="false" style="font-family:var(--mono);font-size:13px">
+          <div class="sizes">${origKb}${row.changed ? ' → <b>' + kb(row.file.size) + '</b>' : ''}${row.note ? ' · ' + escapeHtml(row.note) : ''}</div>
+          <input type="text" data-name="${idx}" value="${escapeHtml(row.name || '')}" spellcheck="false" style="font-family:var(--mono);font-size:13px">
         </div>
         <div class="q-actions">
           <button class="btn primary" data-up="${idx}">上传</button>
@@ -1187,10 +1211,14 @@ function copyMd(row) {
 }
 
 function insertMd(row) {
-  if (!state.current || state.current.kind !== 'post' || !$('md-input')) {
+  if (!state.current || state.current.kind !== 'post') {
     toast('先在「文章」里打开一篇文章，再插入图片', true); return;
   }
-  insertTextAtCursor($('md-input'), mdSnippet(row.name));
+  const ta = state.current.raw ? $('rawpost-input') : $('md-input');
+  if (!ta) { toast('先在「文章」里打开一篇文章，再插入图片', true); return; }
+  insertTextAtCursor(ta, state.current.raw
+    ? `<img src="${row.url}" loading="lazy" alt="">`
+    : mdSnippet(row.name));
   switchTab('posts');
 }
 
@@ -1251,6 +1279,8 @@ function initEvents() {
     btn.onclick = () => switchTab(btn.dataset.tab);
   $('branch-input').addEventListener('change', () => {
     const b = $('branch-input').value.trim() || 'main';
+    if (b === state.branch) return;
+    if (!confirmDiscard()) { $('branch-input').value = state.branch; return; }
     state.branch = b;
     localStorage.setItem(LS_BRANCH, b);
     state.searchIndex = undefined;

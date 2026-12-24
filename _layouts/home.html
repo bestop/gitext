@@ -23,7 +23,7 @@ layout: default
     <a href="{{ post.url | relative_url }}">{{ post.title }}</a> <span class="pull-right">{{ post.date | date_to_long_string }}</span>
   </p>
 {% endfor %}
-<p><a href="{{ '/archive/' | relative_url }}">更多文章 👉🏻 </a> <span class="pull-right">{{ site.posts.size }} posts</span></p>
+<p><a href="{{ '/archive/' | relative_url }}">更多文章 👉🏻 </a> <span class="pull-right">{{ site.posts.size }} 篇</span></p>
 </div>
 <div class="block">
     {% for tag in site.tags %}
